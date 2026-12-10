@@ -201,13 +201,13 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
       </div>
       <p class="note">Between the two side panels. This drives the drawer box width.</p>
 
-      <p class="lab">Runner clearance, each side</p>
+      <p class="lab">Cabinet side to inside of drawer side</p>
       <div class="stepper">
         <button type="button" data-step="-0.5" data-for="clear">&minus;</button>
-        <input type="number" id="clear" value="24.5" step="0.5" inputmode="decimal" aria-label="Runner clearance each side">
+        <input type="number" id="clear" value="24.5" step="0.5" inputmode="decimal" aria-label="Cabinet side to inside face of drawer side">
         <button type="button" data-step="0.5" data-for="clear">+</button>
       </div>
-      <p class="note" style="color:#9E2A20"><b>Unconfirmed.</b> 24.5 is dimensioned on the H&auml;fele section drawing, and twice it matches the LW&minus;49 on the same drawing. Other sheets use 21. Measure a fitted drawer before cutting a set.</p>
+      <p class="note">H&auml;fele&rsquo;s 24.5, measured from the cabinet side to the <b>inside</b> face of the drawer side. That is why the inside of the box is LW&minus;49 and the outside is LW&minus;49 plus two side thicknesses (LW&minus;11 with 19 mm sides).</p>
 
       <p class="lab">Side panel depth</p>
       <div class="pills" id="dPills"></div>
@@ -269,7 +269,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
       </div>
       <ul class="marks" id="marks"></ul>
       <div class="callout">
-        <p>Square each height right across both side panels, then drill <b>5 mm</b> holes on every line at <b id="depthList">37 · 165 · 261</b> mm back from the <b>front edge</b>.</p>
+        <p>Square each height right across both side panels, then drill <b>5 mm</b> holes on every line at <b id="depthList">37 · 69 · 165 · 261</b> mm back from the <b>front edge</b>.</p>
       </div>
       <div class="btnrow noprint"><button class="btn" type="button" onclick="window.print()">Print this</button></div>
     </div>
@@ -287,7 +287,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
       <summary>Bottom drawer position <span class="val" id="offVal">46 mm</span></summary>
       <div class="body">
         <div class="callout" style="margin-top:0">
-          <p>Häfele's <b>≥46</b> — the top row of holes for the <b>bottom drawer</b>, measured up from the inside floor of the carcase. Every drawer above it follows on from the heights you enter, so this is the only figure that fixes the stack.</p>
+          <p>Häfele's <b>≥46</b> — the top row of holes for the <b>bottom drawer</b>, measured up from the inside floor of the carcase. The drawer base then sits 8 mm below that row (Häfele's minimum 38 off the floor), with the second row 12 mm lower again. Every drawer above it follows on from the heights you enter, so this is the only figure that fixes the stack.</p>
         </div>
         <svg id="calibDia" viewBox="0 0 300 120" style="width:100%;max-width:300px;margin:12px 0 4px" aria-hidden="true">
           <rect x="28" y="10" width="15" height="100" fill="#DCDFD3" stroke="#1C1F1A" stroke-width="1.5"/>
@@ -312,7 +312,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
           <button class="pill wide" type="button" data-rows="1" aria-pressed="true">Top row only</button>
           <button class="pill wide" type="button" data-rows="2" aria-pressed="false">Both rows</button>
         </div>
-        <p class="note">Both rows puts a second hole <code>32 mm</code> below the top one, as per the Häfele pattern.</p>
+        <p class="note">Both rows puts a second hole <code>12 mm</code> below the top one, as per the H&auml;fele pattern (the runner bracket has two rows of screw holes 12 mm apart).</p>
       </div>
     </details>
 
@@ -332,7 +332,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
           </div>
         </div>
         <table style="margin-top:8px"><tbody id="boxbody"></tbody></table>
-        <p class="note">The outside width is the clear width less twice the runner clearance set in section 1. Thinner sides give you more inside, not a wider box. 19 mm is the maximum.</p>
+        <p class="note">Inside width is always the clear width less 49 (H&auml;fele&rsquo;s LW&minus;49). Outside width is that plus two side thicknesses, so thinner sides give a narrower box, not more inside. 19 mm is the maximum.</p>
       </div>
     </details>
 
@@ -414,10 +414,10 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
         <p class="lab">Base sits above the bottom of the sides</p>
         <div class="stepper">
           <button type="button" data-step="-1" data-for="recess">&minus;</button>
-          <input type="number" id="recess" value="13" inputmode="decimal" aria-label="Base recess above the bottom of the sides">
+          <input type="number" id="recess" value="11" inputmode="decimal" aria-label="Base recess above the bottom of the sides">
           <button type="button" data-step="1" data-for="recess">+</button>
         </div>
-        <p class="note">Only used on the last build — it shortens the front and back so they land on top of the base. <b>13 is a placeholder</b> — Häfele publish nothing. Measure from the bottom edge of a side up to the underside of the base on a drawer you've built.</p>
+        <p class="note">Only used on the last build — it shortens the front and back so they land on top of the base. Häfele&rsquo;s section drawing gives <b>11 mm maximum</b> from the bottom edge of a side up to the underside of the base. The runner sits under the base, inside that recess.</p>
         <p class="lab">Groove depth</p>
         <div class="stepper">
           <button type="button" data-step="-1" data-for="groove">&minus;</button>
@@ -442,11 +442,13 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
   "use strict";
 
   var RUNNERS = {
-    300:{d:[37,165,261], min:318}, 350:{d:[37,165,261], min:368},
-    400:{d:[37,165,261], min:418}, 450:{d:[37,165,261], min:468},
-    500:{d:[37,165,325], min:518}, 550:{d:[37,165,261,357], min:568}
+    // Häfele Matrix Runner UM A (30 kg, full extension), UK catalogue sheet 23T10-226A:
+    // holes 37 + 0 / 32 / 128 / 224 / 288 / 320 from the cabinet front, min depth NL+18
+    300:{d:[37,69,165,261], min:318}, 350:{d:[37,69,165,261], min:368},
+    400:{d:[37,69,165,261], min:418}, 450:{d:[37,69,165,261], min:468},
+    500:{d:[37,69,165,325], min:518}, 550:{d:[37,69,165,261,357], min:568}
   };
-  var PITCH = 32;
+  var PITCH = 12;   // Häfele: second row of holes 12 mm below the top row
 
   var runner  = 450;
   var measure = 'bottom';
@@ -650,8 +652,9 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
       if (r.h < 80) out.push('Drawer ' + r.n + ' ' + tag + ' is only ' + fmt(r.h) + ' mm. Under 80 mm gets tight — test fit one first.');
     });
     if (m.sideT > 19) out.push('Drawer sides are ' + fmt(m.sideT) + ' mm. These runners take 19 mm maximum.');
-    if (mode === 'box' && m.rows.length > 1 && m.gap < 46)
-      out.push('Only ' + fmt(m.gap) + ' mm between boxes. The runner sits in that space — allow around 46 mm unless you know otherwise.');
+    var minGap = 38 - val('recess', 11);   // Häfele: base underside min 38 above whatever is below
+    if (mode === 'box' && m.rows.length > 1 && m.gap < minGap)
+      out.push('Only ' + fmt(m.gap) + ' mm between boxes. The runner sits in that space — Häfele need the base 38 mm clear of the box below, so allow at least ' + fmt(minGap) + ' mm between boxes.');
     for (var i=0; i<m.rows.length-1; i++){
       var a = m.rows[i].holes[m.rows[i].holes.length-1];
       var c = m.rows[i+1].holes[0] - a;
@@ -682,7 +685,9 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
     m.rows.forEach(function(r,i){
       var bh = (typeof boxH !== 'undefined' && boxH && boxH[i]) ? boxH[i] : 0;
       if (!bh) return;
-      var top = r.holes[r.holes.length-1];
+      // Häfele: top row of holes is 8 mm above the underside of the base (46 vs 38 on the drawing),
+      // and the sides hang below the base by the recess
+      var top = r.holes[r.holes.length-1] - 8 - val('recess', 11);
       var bx1 = X(Math.min(m.rl, m.panelD));
       g.push('<rect x="'+X(0)+'" y="'+Y(top+bh)+'" width="'+(bx1-X(0))+'" height="'+(bh*s)+'" fill="#1B4FD8" opacity="0.06" stroke="#1B4FD8" stroke-width="1" stroke-dasharray="5 3"/>');
       g.push('<text x="'+(X(0)+8)+'" y="'+(Y(top+bh)+16)+'" font-family="IBM Plex Mono,monospace" font-size="12" fill="#1B4FD8" opacity="0.75">box '+fmt(bh)+'</text>');
@@ -796,7 +801,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
       return '<tr><td>'+r.n+'</td><td>'+fmt(r.h)+'</td><td>'+fmt(r.bottom)+'</td><td>'+hs+'</td></tr>';
     }).join('');
 
-    var t = m.sideT, outw = m.lw - 2*m.clear;
+    var t = m.sideT, outw = m.lw - 2*m.clear + 2*t;
     var mn = $('matNote');
     if (mn){
       var ms = $('matS').value, mb = $('matB').value;
@@ -861,12 +866,12 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
 
   function parts(){
     if (!boxH) return [];   // compute() can fire before this block initialises
-    var m = model(), g = val('groove',0), t = m.sideT, OW = m.lw-2*m.clear, IW = (m.lw-2*m.clear-2*m.sideT), D = m.rl;
+    var m = model(), g = val('groove',0), t = m.sideT, OW = m.lw-2*m.clear+2*m.sideT, IW = (m.lw-2*m.clear), D = m.rl;
     var ms = $('matS').value, mb = $('matB').value, rows = [];
     S[mode].list.forEach(function(x,i){
       var h = boxH[i];
       if (!h) return;
-      var bt = val('baseT',18), rc = val('recess',13);
+      var bt = val('baseT',18), rc = val('recess',11);
       var sideL = (build==='C') ? D-2*t : D;
       var fbL   = (build==='C') ? OW : IW;
       var fbH   = (build==='D') ? h-rc-bt : h;
