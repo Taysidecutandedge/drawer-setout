@@ -479,6 +479,8 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
   var $ = function(id){ return document.getElementById(id); };
   var val = function(id, fb){ var v = parseFloat($(id).value); return isFinite(v) ? v : fb; };
   var fmt = function(v){ return (Math.round(v*10)/10).toString(); };
+  // list index 0 is the BOTTOM drawer; drawers are numbered from the top (Drawer 1 = top)
+  var dn = function(i){ return S[mode].list.length - i; };
 
   /* ---------- pill groups ---------- */
   function pills(host, items, get, set){
@@ -567,13 +569,13 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
   function renderDrawers(){
     var st = S[mode], tag = TXT[mode].tag;
     $('drawers').innerHTML = st.list.map(function(h, i){
-      return '<div class="drow"><span class="tag">'+tag+' '+(i+1)+'</span>' +
+      return '<div class="drow"><span class="tag">'+tag+' '+dn(i)+(i===st.list.length-1&&i>0?' <small>top</small>':(i===0&&st.list.length>1?' <small>bottom</small>':''))+'</span>' +
         '<div class="stepper">' +
           '<button type="button" data-step="-5" data-for="dw'+i+'">−</button>' +
-          '<input type="number" data-fid="dw'+i+'" data-i="'+i+'" value="'+h+'" inputmode="decimal" aria-label="Height of '+tag.toLowerCase()+' '+(i+1)+'">' +
+          '<input type="number" data-fid="dw'+i+'" data-i="'+i+'" value="'+h+'" inputmode="decimal" aria-label="Height of '+tag.toLowerCase()+' '+dn(i)+'">' +
           '<button type="button" data-step="5" data-for="dw'+i+'">+</button>' +
         '</div></div>';
-    }).join('');
+    }).reverse().join('');
     $('drawers').querySelectorAll('input').forEach(function(inp){
       inp.addEventListener('input', function(){
         var v = parseFloat(inp.value);
@@ -627,7 +629,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
     };
     var y = m.botOff, hole = m.floor + anchor;
     st.list.forEach(function(h,i){
-      m.rows.push({ n:i+1, h:h, bottom:y, top:hole,
+      m.rows.push({ n:st.list.length-i, h:h, bottom:y, top:hole,
                     holes: rows === 2 ? [hole - PITCH, hole] : [hole] });
       y    += h + m.gap;
       hole += h + m.gap;
@@ -658,7 +660,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
     for (var i=0; i<m.rows.length-1; i++){
       var a = m.rows[i].holes[m.rows[i].holes.length-1];
       var c = m.rows[i+1].holes[0] - a;
-      if (c < 20) out.push('Only ' + fmt(c) + ' mm between drawer ' + (i+1) + ' and drawer ' + (i+2) + ' holes.');
+      if (c < 20) out.push('Only ' + fmt(c) + ' mm between drawer ' + dn(i) + ' and drawer ' + dn(i+1) + ' holes.');
     }
     return out;
   }
@@ -799,7 +801,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
     $('tbody').innerHTML = m.rows.map(function(r){
       var hs = r.holes.map(fmt).join(' · ');
       return '<tr><td>'+r.n+'</td><td>'+fmt(r.h)+'</td><td>'+fmt(r.bottom)+'</td><td>'+hs+'</td></tr>';
-    }).join('');
+    }).reverse().join('');
 
     var t = m.sideT, outw = m.lw - 2*m.clear + 2*t;
     var mn = $('matNote');
@@ -848,13 +850,13 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
   function renderBoxHeights(){
     var n = S[mode].list.length;
     $('boxHeights').innerHTML = boxH.slice(0,n).map(function(h,i){
-      return '<div class="drow"><span class="tag">Box '+(i+1)+'</span>'+
+      return '<div class="drow"><span class="tag">Box '+(n-i)+'</span>'+
         '<div class="stepper">'+
           '<button type="button" data-step="-5" data-for="bh'+i+'">&minus;</button>'+
-          '<input type="number" data-bh="'+i+'" data-fid="bh'+i+'" value="'+h+'" inputmode="decimal" aria-label="Box '+(i+1)+' height">'+
+          '<input type="number" data-bh="'+i+'" data-fid="bh'+i+'" value="'+h+'" inputmode="decimal" aria-label="Box '+(n-i)+' height">'+
           '<button type="button" data-step="5" data-for="bh'+i+'">+</button>'+
         '</div></div>';
-    }).join('');
+    }).reverse().join('');
     $('boxHeights').querySelectorAll('input').forEach(function(inp){
       inp.addEventListener('input', function(){
         var v = parseFloat(inp.value);
@@ -868,7 +870,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
     if (!boxH) return [];   // compute() can fire before this block initialises
     var m = model(), g = val('groove',0), t = m.sideT, OW = m.lw-2*m.clear+2*m.sideT, IW = (m.lw-2*m.clear), D = m.rl;
     var ms = $('matS').value, mb = $('matB').value, rows = [];
-    S[mode].list.forEach(function(x,i){
+    S[mode].list.map(function(x,i){ return i; }).reverse().forEach(function(i){   // top drawer first
       var h = boxH[i];
       if (!h) return;
       var bt = val('baseT',18), rc = val('recess',11);
@@ -877,9 +879,9 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
       var fbH   = (build==='D') ? h-rc-bt : h;
       var baseL = (build==='B') ? D-2*t+2*g : D;
       var baseW = (build==='B'||build==='D') ? IW+2*g : OW;
-      rows.push([ sideL, h,   2, ms, 'D'+(i+1)+' Side' ]);
-      rows.push([ fbL,   fbH, 2, ms, 'D'+(i+1)+' Front + Back' ]);
-      rows.push([ baseL, baseW, 1, mb, 'D'+(i+1)+' Base' ]);
+      rows.push([ sideL, h,   2, ms, 'D'+dn(i)+' Side' ]);
+      rows.push([ fbL,   fbH, 2, ms, 'D'+dn(i)+' Front + Back' ]);
+      rows.push([ baseL, baseW, 1, mb, 'D'+dn(i)+' Base' ]);
     });
     
     frontParts(rows);
@@ -921,11 +923,12 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
     if (mode !== 'front') return;
     var fw = val('frontW',596), fi = val('faceI',0);
     var mf = $('matF').value, mfa = $('matFace').value;
-    S[mode].list.forEach(function(fh,i){
+    S[mode].list.map(function(fh,i){ return i; }).reverse().forEach(function(i){   // top drawer first
+      var fh = S[mode].list[i];
       if (!fh) return;
-      rows.push([ fw, fh, 1, mf, 'D'+(i+1)+' Front' ]);
+      rows.push([ fw, fh, 1, mf, 'D'+dn(i)+' Front' ]);
       if (facePanel === 'yes')
-        rows.push([ fw-2*fi, fh-2*fi, 1, mfa, 'D'+(i+1)+' Face panel' ]);
+        rows.push([ fw-2*fi, fh-2*fi, 1, mfa, 'D'+dn(i)+' Face panel' ]);
     });
   }
   $('fpPills').querySelectorAll('.pill').forEach(function(b){
