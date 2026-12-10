@@ -358,9 +358,11 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
   <section class="card">
     <h2>Cut list<em>all sizes mm</em></h2>
     <div class="body">
+      <div id="boxHeightsWrap">
       <p class="lab">Box heights</p>
       <div id="boxHeights"></div>
-      <p class="note">Your call — this is the box, not the front. Blank drops that drawer out of the list.</p>
+      <p class="note">Your call — this is the box, not the front. Blank drops that drawer out of the list. In Boxes mode the cut list uses the box heights from section 3 instead.</p>
+      </div>
       <table style="margin-top:14px">
         <thead><tr><th>Length</th><th>Width</th><th>Qty</th><th>Material</th><th>Label</th></tr></thead>
         <tbody id="cutbody"></tbody>
@@ -470,7 +472,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
     },
     box: {
       title:'Drawer boxes', tag:'Box', gapWhat:'boxes',
-      botLab:'Bottom box sits above panel bottom',
+      botLab:'Bottom box sits above panel bottom (set by the hole height)',
       note:'Box sizes drive the runner heights. Fronts get hung on after, so they don’t come into it.',
       note2:'Box heights set the spacing between one runner and the next.'
     }
@@ -544,6 +546,9 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
     var st = S[mode], t = TXT[mode];
     $('gap').value = st.gap;
     $('botOff').value = st.botOff;
+    $('botOff').disabled = (mode === 'box');
+    $('botOff').closest('.stepper').style.opacity = (mode === 'box') ? '0.5' : '';
+    $('boxHeightsWrap').style.display = (mode === 'box') ? 'none' : '';
     $('s3title').textContent = t.title;
     $('gapWhat').textContent = t.gapWhat;
     $('botLab').textContent = t.botLab;
@@ -619,8 +624,14 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
   function model(){
     var st = S[mode];
     st.gap    = val('gap', st.gap);
-    st.botOff = val('botOff', st.botOff);
     anchor    = val('offset', anchor);
+    if (mode === 'box'){
+      // the bottom box is fixed by the hole height: sides hang (8 mm + recess) below the top row
+      st.botOff = val('floor',19) + anchor - 8 - val('recess', 11);
+      $('botOff').value = fmt(st.botOff);
+    } else {
+      st.botOff = val('botOff', st.botOff);
+    }
 
     var m = {
       panelH: val('panelH',720), panelD: val('panelD',560), lw: val('lw',500), floor: val('floor',19), sideT: val('sideT',19), clear: val('clear',24.5),
@@ -685,7 +696,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
 
     // drawer boxes, sitting on their runner line
     m.rows.forEach(function(r,i){
-      var bh = (typeof boxH !== 'undefined' && boxH && boxH[i]) ? boxH[i] : 0;
+      var bh = boxAt(i);
       if (!bh) return;
       // Häfele: top row of holes is 8 mm above the underside of the base (46 vs 38 on the drawing),
       // and the sides hang below the base by the recess
@@ -846,6 +857,11 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
 
   var boxH = [100,180,180,180,180];
   var build = 'D';
+  // box height for list index i: in Boxes mode the set-out heights ARE the boxes
+  function boxAt(i){
+    if (mode === 'box') return S.box.list[i] || 0;
+    return (typeof boxH !== 'undefined' && boxH && boxH[i]) ? boxH[i] : 0;
+  }
 
   function renderBoxHeights(){
     var n = S[mode].list.length;
@@ -871,7 +887,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
     var m = model(), g = val('groove',0), t = m.sideT, OW = m.lw-2*m.clear+2*m.sideT, IW = (m.lw-2*m.clear), D = m.rl;
     var ms = $('matS').value, mb = $('matB').value, rows = [];
     S[mode].list.map(function(x,i){ return i; }).reverse().forEach(function(i){   // top drawer first
-      var h = boxH[i];
+      var h = boxAt(i);
       if (!h) return;
       var bt = val('baseT',18), rc = val('recess',11);
       var sideL = (build==='C') ? D-2*t : D;
