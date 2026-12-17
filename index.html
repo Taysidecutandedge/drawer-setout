@@ -185,13 +185,22 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
         <button type="button" data-step="10" data-for="panelH">+</button>
       </div>
 
+      <p class="lab">Cabinet bottom</p>
+      <div class="pills" id="baseKind">
+        <button class="pill wide" type="button" data-b="between" aria-pressed="true">Between the sides</button>
+        <button class="pill wide" type="button" data-b="under" aria-pressed="false">Sides on top of it</button>
+        <button class="pill wide" type="button" data-b="none" aria-pressed="false">No bottom</button>
+      </div>
+      <p class="note" id="baseNote"></p>
+      <div id="floorWrap">
       <p class="lab">Inside floor, above panel bottom edge</p>
       <div class="stepper">
         <button type="button" data-step="-1" data-for="floor">−</button>
         <input type="number" id="floor" value="19" inputmode="decimal" aria-label="Height of the carcase bottom panel above the side panel bottom edge">
         <button type="button" data-step="1" data-for="floor">+</button>
       </div>
-      <p class="note">Top face of the carcase bottom. Put <code>19</code> if the bottom sits between the sides, <code>0</code> if the sides sit on top of it.</p>
+      <p class="note">Top face of the carcase bottom, measured up from the bottom edge of the side panel.</p>
+      </div>
 
       <p class="lab">Clear internal width</p>
       <div class="stepper">
@@ -264,7 +273,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
       </div>
       <div id="errs" style="margin-top:12px"></div>
       <div class="prove" id="prove">
-        <p>Bottom drawer sits <b id="proveV">46 mm</b> above the inside floor. Each drawer after it is the one below plus its own height plus the gap. <b>Test fit the bottom drawer before drilling the rest of a kitchen.</b></p>
+        <p>Bottom drawer sits <b id="proveV">46 mm</b> above <span id="proveFloor">the inside floor</span>. Each drawer after it is the one below plus its own height plus the gap. <b>Test fit the bottom drawer before drilling the rest of a kitchen.</b></p>
         <label><input type="checkbox" id="proveChk"> Checked on a test drawer — stop showing this</label>
       </div>
       <ul class="marks" id="marks"></ul>
@@ -620,6 +629,29 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
     $('eqNote').textContent = '';
   });
 
+  /* ---------- cabinet bottom ---------- */
+  var baseKind = 'between', lastFloor = 19;
+  var BASE_NOTE = {
+    between:'The bottom sits between the sides, so its top face is its thickness above the bottom edge of the sides.',
+    under:'The sides stand on the bottom, so the inside floor is level with the bottom edge of the sides.',
+    none:'No bottom panel, e.g. a unit inside a wardrobe with the sides (or the packers) going down to the floor. Every height is measured from the floor the sides stand on. Measure the clear width between the faces the runners screw to (the packers, if the sides are packed out).'
+  };
+  function setBase(k){
+    if (baseKind === 'between') lastFloor = val('floor', lastFloor);
+    baseKind = k;
+    $('baseKind').querySelectorAll('.pill').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.b === k ? 'true' : 'false'); });
+    $('floorWrap').style.display = (k === 'between') ? '' : 'none';
+    $('floor').value = (k === 'between') ? lastFloor : 0;
+    $('baseNote').textContent = BASE_NOTE[k];
+    var lab = (k === 'none') ? 'the floor' : 'the inside floor';
+    $('offLab').textContent = 'Bottom drawer holes, above ' + lab;
+    $('proveFloor').textContent = lab;
+  }
+  $('baseKind').querySelectorAll('.pill').forEach(function(b){
+    b.addEventListener('click', function(){ setBase(b.dataset.b); compute(); });
+  });
+  setBase('between');
+
   /* ---------- model ---------- */
   function model(){
     var st = S[mode];
@@ -660,7 +692,7 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
     m.rows.forEach(function(r){
       var lo = r.holes[0], hi = r.holes[r.holes.length-1];
       if (lo < 8) out.push('Drawer ' + r.n + ': hole lands ' + fmt(lo) + ' mm off the bottom edge — too close to drill.');
-      else if (lo < m.floor) out.push('Drawer ' + r.n + ': hole at ' + fmt(lo) + ' mm is below the carcase bottom (' + fmt(m.floor) + ' mm). Raise the drawer or drop the floor.');
+      else if (baseKind !== 'none' && lo < m.floor) out.push('Drawer ' + r.n + ': hole at ' + fmt(lo) + ' mm is below the carcase bottom (' + fmt(m.floor) + ' mm). Raise the drawer or drop the floor.');
       if (hi > m.panelH - 8) out.push('Drawer ' + r.n + ': hole runs off the top of the panel.');
       if (r.h < 80) out.push('Drawer ' + r.n + ' ' + tag + ' is only ' + fmt(r.h) + ' mm. Under 80 mm gets tight — test fit one first.');
     });
@@ -723,7 +755,9 @@ td{padding:7px;text-align:right;border-bottom:1px solid var(--rule2)}
       });
     });
 
-    if (m.floor > 0){
+    if (baseKind === 'none'){
+      g.push('<text x="'+(X(m.panelD)-7)+'" y="'+(Y(0)-7)+'" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-size="14" letter-spacing="1.3" fill="#5C6157">NO BOTTOM — FLOOR</text>');
+    } else if (m.floor > 0){
       g.push('<rect x="'+X(0)+'" y="'+Y(m.floor)+'" width="'+(m.panelD*s)+'" height="'+(m.floor*s)+'" fill="#5C6157" opacity="0.13"/>');
       g.push('<line x1="'+X(0)+'" y1="'+Y(m.floor)+'" x2="'+X(m.panelD)+'" y2="'+Y(m.floor)+'" stroke="#5C6157" stroke-width="1.4"/>');
       g.push('<text x="'+(X(m.panelD)-7)+'" y="'+(Y(m.floor)-7)+'" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-size="14" letter-spacing="1.3" fill="#5C6157">CARCASE BOTTOM</text>');
